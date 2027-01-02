@@ -408,6 +408,7 @@ pub fn open(app: AppHandle, captain: State<Captain>, team: Option<String>, page:
             let page = match page.as_deref() {
                 Some("needs-me") => "/needs-me",
                 Some("machines") => "/machines",
+                Some("channel") => "/channel",
                 _ => "",
             };
             format!("{}/t/{}{page}", found.url, found.slug)
