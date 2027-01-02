@@ -1,19 +1,19 @@
-/* Bridge, the same values as the website (web/src/theme.css). The app follows the computer. */
+/* Harbour, the same values as the website (web/src/theme.css). The app follows the computer. */
 :root {
   color-scheme: dark;
-  --bg: #0c0e12; --panel: #12151b; --col: #0c0e12; --raise: #171b22; --line: #272c37; --ink: #e7eaf0;
-  --sub: #959dac; --pri: #e7eaf0; --onpri: #0c0e12; --soft: #171b22; --softink: #7aa9ff; --need: #f3bd5c;
-  --onneed: #2a2110; --needsoft: #2a2110; --needink: #f3bd5c; --needline: #f3bd5c; --warnsoft: #2a2110; --warnink: #f3bd5c;
-  --oksoft: #12281f; --okink: #62d29c; --wedge: #f3bd5c; --plain: #1c2029; --plainink: #959dac;
-  --todo: #959dac; --done: #62d29c; --run: #7aa9ff; --error: #ff8f85;
+  --bg: #0a141f; --panel: #0f1c2a; --col: #0a141f; --raise: #152536; --line: #213247; --ink: #e6eef5;
+  --sub: #8fa3b8; --pri: #4fd1c5; --onpri: #04201d; --soft: #152536; --softink: #7cc4ff; --need: #ffd166;
+  --onneed: #2a2003; --needsoft: #2a2410; --needink: #ffd166; --needline: #ffd166; --warnsoft: #2a2410; --warnink: #ffd166;
+  --oksoft: #0f2a24; --okink: #5fd4a6; --wedge: #4fd1c5; --plain: #1b2e42; --plainink: #8fa3b8;
+  --todo: #8fa3b8; --done: #5fd4a6; --run: #7cc4ff; --error: #ff9a8f;
 }
 @media (prefers-color-scheme: light) {
   :root {
   color-scheme: light;
-  --bg: #f5f5f1; --panel: #ffffff; --col: #f5f5f1; --raise: #ffffff; --line: #d6d5ce; --ink: #14161a;
-  --sub: #555b66; --pri: #14161a; --onpri: #ffffff; --soft: #f5f5f1; --softink: #1c4fd0; --need: #7d4b00;
-  --onneed: #ffffff; --needsoft: #fbefcf; --needink: #7d4b00; --needline: #b98a2e; --warnsoft: #fbefcf; --warnink: #7d4b00;
-  --oksoft: #dcefe6; --okink: #0e6a45; --wedge: #d99a1c; --plain: #ecebe5; --plainink: #555b66;
-  --todo: #555b66; --done: #0e6a45; --run: #1c4fd0; --error: #b3261e;
+  --bg: #f2f6f7; --panel: #ffffff; --col: #f2f6f7; --raise: #ffffff; --line: #d3dde2; --ink: #0e1c28;
+  --sub: #4f6272; --pri: #0f766e; --onpri: #ffffff; --soft: #f2f6f7; --softink: #1563b8; --need: #7a5200;
+  --onneed: #ffffff; --needsoft: #fff1c9; --needink: #7a5200; --needline: #b58a1f; --warnsoft: #fff1c9; --warnink: #7a5200;
+  --oksoft: #dcf0e9; --okink: #0b6b4f; --wedge: #0f766e; --plain: #e6edf0; --plainink: #4f6272;
+  --todo: #4f6272; --done: #0b6b4f; --run: #1563b8; --error: #b3261e;
 }
 }

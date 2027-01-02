@@ -57,12 +57,13 @@ function svg(path, cls) {
   return node;
 }
 
-function mark(size, dim) {
+// The logo. Its lamp says what is going on: the brand colour when quiet, blue while agents run, yellow when something waits on the person.
+function mark(size, dim, lamp) {
   const ns = "http://www.w3.org/2000/svg";
   const node = document.createElementNS(ns, "svg");
   node.setAttribute("viewBox", "0 0 64 64");
   node.setAttribute("width", size); node.setAttribute("height", size);
-  node.setAttribute("class", dim ? "mark dim" : "mark");
+  node.setAttribute("class", "mark" + (dim ? " dim" : "") + (lamp ? " " + lamp : ""));
   node.setAttribute("aria-hidden", "true");
   const add = (tag, attrs) => { const part = document.createElementNS(ns, tag); for (const k in attrs) part.setAttribute(k, attrs[k]); node.append(part); };
   add("path", { d: "M20 4H58V16H4C4 9 11 4 20 4Z", fill: "currentColor" });
@@ -114,7 +115,8 @@ function head(right) {
   const names = look.teams.map((t) => t.name).join(", ");
   const machine = (look.teams[0] && look.teams[0].machine) || "This computer";
   const state = look.trouble ? "Not running" : !s.teams.length ? "Starting" : online ? "Online, " + names : "No connection, " + names;
-  return sec(el("div", { class: "row" }, mark(30, !online),
+  const lamp = (s.needs || 0) > 0 || s.waiting.some((r) => r.asking) ? "call" : s.running.length ? "run" : "";
+  return sec(el("div", { class: "row" }, mark(34, !online, lamp),
     el("div", { class: "grow" }, el("div", { class: "name cut" }, machine), sub(state)), right));
 }
 
@@ -128,7 +130,7 @@ function foot() {
 
 function work(run, n, line) {
   return el("div", { class: "row" },
-    el("div", { class: "face" }, String(n + 1)),
+    el("div", { class: "face" }, mark(28, false, "run")),
     el("div", { class: "grow" }, el("div", { class: "label cut" }, run.title), sub(line)));
 }
 
