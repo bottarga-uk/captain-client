@@ -25,6 +25,7 @@ const FACES = ["#9fc4ff", "#8fe0c2", "#ffb39e", "#e0c2ff", "#ffd98a"];
 const ICONS = {
   back: "M10 3.5 5.5 8l4.5 4.5",
   board: "M2.5 3h3v10h-3zM6.5 3h3v6h-3zM10.5 3h3v8h-3z",
+  channel: "M3 3h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8l-3 2.5V11H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z",
   gear: "M2 4.5h12v7H2zM5.5 14h5",
   check: "M3.5 8.5l3 3 6-7",
   dash: "M4 8h8",
@@ -121,6 +122,7 @@ function head(right) {
 function foot() {
   return el("footer", null,
     el("button", { on: { click: () => open(look.teams[0], "") } }, svg(ICONS.board), "Board"),
+    el("button", { on: { click: () => open(look.teams[0], "channel") } }, svg(ICONS.channel), "Channel"),
     el("button", { on: { click: () => go(page === "settings" ? "home" : "settings") } }, svg(ICONS.gear), page === "settings" ? "Done" : "Settings"),
     el("button", { on: { click: () => invoke("quit") } }, "Quit"));
 }

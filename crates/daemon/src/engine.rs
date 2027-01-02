@@ -80,7 +80,7 @@ pub enum Notice {
     Problem(String),
     /// GitHub lets anyone who can push force push to a repo's default branch, or change it without a pull request.
     Unprotected { repo: String, words: String },
-    /// Something on the person's Needs me page that was not there before: a question, approval, start, handover, stuck or answered.
+    /// Something on the person's Needs me page that was not there before: a question, approval, start, handover, stuck, answered or thread.
     Needs { kind: String, issue: String, title: String },
     /// What already waited for the person when Captain started.
     Waiting { count: usize },
@@ -124,11 +124,11 @@ struct Team {
 
 /// A short run that is not work on an issue.
 struct Side {
-    /// Which of Captain's tool sets the run gets: captain, reviewer or release.
+    /// Which of Captain's tool sets the run gets: captain, reviewer, release, loop or chat.
     tools: &'static str,
     team: String,
     what: String,
-    /// For a review: the repo and the copy of it that the reviewer reads.
+    /// For a review or an answer in a thread: the repo and the copy of it that the run reads.
     copy: Option<(PathBuf, PathBuf)>,
 }
 
@@ -421,6 +421,8 @@ impl Engine {
             "paused_until": self.paused_until,
             // This program can run a project's loop: the scheduler that reads skills' schedules and orders them to run.
             "loops": true,
+            // It can also answer a mention in a project's channel: a short run that reads the thread and replies.
+            "chats": true,
             // A server that its owner set up over SSH says so, and where they reach it.
             "kind": if self.config.ssh_host.is_some() { "ssh" } else { "computer" }, "host": self.config.ssh_host,
         })
@@ -520,6 +522,9 @@ impl Engine {
             self.save();
         }
         if !self.paused && self.paused_until.is_none() {
+            if answer["chat_run"].is_object() {
+                self.answer(i, &answer["chat_run"]);
+            }
             if answer["captain_run"].is_object() {
                 self.order_column(i, &answer["captain_run"]);
             }
@@ -782,6 +787,41 @@ impl Engine {
         self.side_run(i, run, side, prompt, folder);
     }
 
+    /// A run that answers a mention in a project's channel: a short conversation that reads the thread and replies in it.
+    /// Where the project has a repo that this computer can fetch, it reads a copy of the default branch, which is
+    /// removed afterwards. It changes nothing and starts no work.
+    fn answer(&mut self, i: usize, run: &Value) {
+        let text = |key: &str| run[key].as_str().unwrap_or_default().to_string();
+        let (id, repo, branch) = (text("run"), text("repo"), text("branch"));
+        let mut copy = None;
+        if !repo.is_empty()
+            && !branch.is_empty()
+            && let Ok(local) = self.local_repo(&repo)
+        {
+            let folder = self.copies(&repo).join(format!("thread-{}", id.chars().filter(char::is_ascii_alphanumeric).take(12).collect::<String>()));
+            if git::read_copy(&local, &folder, &branch, Some(&self.tools.hooks)).is_ok() {
+                copy = Some((local, folder));
+            }
+        }
+        let folder = match &copy {
+            Some((_, folder)) => folder.clone(),
+            // Without the code it can still answer from what Captain knows: the thread, the project and its issues.
+            None => match self.home.run_folder(&id) {
+                Ok(folder) => folder,
+                Err(_) => return,
+            },
+        };
+        let prompt = format!(
+            "{} mentioned you{} in a thread of the channel of the project {}. Call get_mention to read the thread. Answer what the message that mentions you asks. Look up what you need first: issues with find_issues and get_issue{}. You only answer: do not create, change or delete files, do not commit or push, and do not start any work. If work is needed, say what it is, so that a person can turn the thread into an issue. Then call reply once with a short answer in plain words, and stop.",
+            text("asked_by"),
+            if run["as_captain"] == true { " as the project's captain" } else { "" },
+            text("project"),
+            if copy.is_some() { format!(", and the code in this folder, which holds {repo} at its {branch} branch") } else { String::new() },
+        );
+        let side = Side { tools: "chat", team: self.teams[i].connection.team().to_string(), what: format!("Answering in {}", text("project")), copy };
+        self.side_run(i, run, side, prompt, folder);
+    }
+
     /// A reviewer run: a fresh conversation that reads one pull request in its own copy of the repo and saves a verdict.
     fn review(&mut self, i: usize, run: &Value) {
         let text = |key: &str| run[key].as_str().unwrap_or_default().to_string();
@@ -837,7 +877,7 @@ impl Engine {
 
     fn side_run(&mut self, i: usize, run: &Value, side: Side, prompt: String, folder: PathBuf) {
         let tools = side.tools;
-        let doing = match tools { "reviewer" => "Reading the change", "release" => "Reading what was finished", "loop" => "Reading the schedules", _ => "Reading the column" };
+        let doing = match tools { "reviewer" => "Reading the change", "release" => "Reading what was finished", "loop" => "Reading the schedules", "chat" => "Reading the thread", _ => "Reading the column" };
         let text = |key: &str| run[key].as_str().unwrap_or_default().to_string();
         let (id, token) = (text("run"), text("token"));
         let (url, team_id) = (self.teams[i].connection.url.clone(), side.team.clone());
@@ -847,7 +887,7 @@ impl Engine {
         self.sides.insert(id.clone(), side);
         let events = self.events.clone();
         let (program, use_api_key) = (self.config.claude.clone().unwrap_or_else(claude::find), self.config.use_api_key);
-        let limit = self.limit.min(Duration::from_secs(if tools == "captain" || tools == "loop" { 10 } else { 25 } * 60));
+        let limit = self.limit.min(Duration::from_secs(if tools == "captain" || tools == "loop" || tools == "chat" { 10 } else { 25 } * 60));
         let bin = self.tools.bin.clone();
         std::thread::spawn(move || {
             let job = Job {
@@ -908,7 +948,7 @@ impl Engine {
             Ended::Stopped => Some("The computer stopped the run".into()),
         };
         // A scheduler run is kept with the captains' runs, so its end is said the same way.
-        let ended = match side.tools { "reviewer" => "review_run_ended", "release" => "release_run_ended", _ => "captain_run_ended" };
+        let ended = match side.tools { "reviewer" => "review_run_ended", "release" => "release_run_ended", "chat" => "chat_run_ended", _ => "captain_run_ended" };
         if let Some((repo, folder)) = &side.copy {
             git::remove_review_copy(repo, folder);
         }

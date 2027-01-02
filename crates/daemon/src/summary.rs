@@ -90,6 +90,8 @@ pub fn words(notice: &Notice, now: i64) -> (Kind, String, String) {
                 "question" => (Kind::Question, format!("{issue} has a question for you")),
                 "answered" => (Kind::Question, format!("A captain answered a question on {issue}")),
                 "stuck" => (Kind::Failed, format!("Agents gave up on {issue}")),
+                // For a thread, Captain sends the project's name in place of an issue.
+                "thread" => (Kind::Question, format!("A thread in {issue} waits for you")),
                 "start" => (Kind::Approval, format!("{issue} waits for your go to start")),
                 "handover" => (Kind::Approval, format!("{issue} waits for your go to be reviewed")),
                 _ => (Kind::Approval, format!("{issue} waits for your approval")),

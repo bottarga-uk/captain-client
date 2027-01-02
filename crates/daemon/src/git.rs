@@ -128,6 +128,18 @@ pub fn review_copy(repo: &Path, folder: &Path, branch: &str, head: &str, default
     hooks.map_or(Ok(()), |hooks| crate::hooks::protect(folder, hooks, default_branch))
 }
 
+/// A copy of the repo at the tip of its default branch, for a run that answers a question about the code. Nothing is committed in it.
+pub fn read_copy(repo: &Path, folder: &Path, branch: &str, hooks: Option<&Path>) -> Result<()> {
+    // The name comes from Captain and ends up in a command, so it must look like a branch.
+    if branch.is_empty() || branch.starts_with('-') || branch.contains([' ', ':', '\\', '~', '^']) {
+        return Err("The default branch has an unusual name".into());
+    }
+    git(repo, &["fetch", "--quiet", "origin", &format!("+refs/heads/{branch}:refs/remotes/origin/{branch}")])?;
+    std::fs::create_dir_all(folder.parent().unwrap_or(folder)).map_err(|e| e.to_string())?;
+    git(repo, &["worktree", "add", "--quiet", "--detach", folder.to_str().ok_or("The folder name is not plain text")?, &format!("refs/remotes/origin/{branch}")])?;
+    hooks.map_or(Ok(()), |hooks| crate::hooks::protect(folder, hooks, branch))
+}
+
 /// Removes a reviewer's copy. It holds no work of anyone's, so whatever a review left in it goes too.
 pub fn remove_review_copy(repo: &Path, folder: &Path) {
     let _ = git(repo, &["worktree", "remove", "--force", folder.to_str().unwrap_or_default()]);
