@@ -1,21 +1,19 @@
-/* Night watch, the same values as the website (web/src/theme.css). The app follows the computer. */
+/* Bridge, the same values as the website (web/src/theme.css). The app follows the computer. */
 :root {
   color-scheme: dark;
-  --bg: #1a1115; --panel: #241820; --col: #1a1115; --raise: #2d2028; --line: #4a3640; --ink: #fbeee8;
-  --sub: #c9b0ae; --pri: #ff8c72; --onpri: #2b0f0a; --soft: #4b2a28; --softink: #ffc0af; --need: #ffc978;
-  --onneed: #2c1c02; --needsoft: #46341c; --needink: #ffd696; --needline: #ffc978; --warnsoft: #46341c; --warnink: #ffd696;
-  --oksoft: #1f3b38; --okink: #9fe0d0; --field: #3a1822; --onfield: #fbeee8; --fieldsub: #e6c3bd; --wedge: #ffc978;
-  --plain: #2d2028; --plainink: #c9b0ae; --backlog: #c9b0ae; --todo: #fbeee8; --prog: #ffc978; --review: #ff8c72;
-  --done: #7fd3c0; --onagent: #221318; --softline: #4a3640; --error: #ffb4ab;
+  --bg: #0c0e12; --panel: #12151b; --col: #0c0e12; --raise: #171b22; --line: #272c37; --ink: #e7eaf0;
+  --sub: #959dac; --pri: #e7eaf0; --onpri: #0c0e12; --soft: #171b22; --softink: #7aa9ff; --need: #f3bd5c;
+  --onneed: #2a2110; --needsoft: #2a2110; --needink: #f3bd5c; --needline: #f3bd5c; --warnsoft: #2a2110; --warnink: #f3bd5c;
+  --oksoft: #12281f; --okink: #62d29c; --wedge: #f3bd5c; --plain: #1c2029; --plainink: #959dac;
+  --todo: #959dac; --done: #62d29c; --run: #7aa9ff; --error: #ff8f85;
 }
 @media (prefers-color-scheme: light) {
   :root {
   color-scheme: light;
-  --bg: #faf9f6; --panel: #ffffff; --col: #f1efea; --raise: #ffffff; --line: #e0dcd5; --ink: #2a1119;
-  --sub: #5c5557; --pri: #bd3d28; --onpri: #ffffff; --soft: #ece8e1; --softink: #8e2916; --need: #ffb938;
-  --onneed: #2c1c02; --needsoft: #ffeec9; --needink: #6b4400; --needline: #c27a00; --warnsoft: #ffeec9; --warnink: #6b4400;
-  --oksoft: #d8f1ea; --okink: #0b5c4f; --field: #ebe6dd; --onfield: #2a1119; --fieldsub: #544b4c; --wedge: #f39c12;
-  --plain: #f1efea; --plainink: #544b4c; --backlog: #6e6567; --todo: #2a1119; --prog: #b36b00; --review: #bd3d28;
-  --done: #0e7a68; --onagent: #ffffff; --softline: #cfc8bc; --error: #b3261e;
+  --bg: #f5f5f1; --panel: #ffffff; --col: #f5f5f1; --raise: #ffffff; --line: #d6d5ce; --ink: #14161a;
+  --sub: #555b66; --pri: #14161a; --onpri: #ffffff; --soft: #f5f5f1; --softink: #1c4fd0; --need: #7d4b00;
+  --onneed: #ffffff; --needsoft: #fbefcf; --needink: #7d4b00; --needline: #b98a2e; --warnsoft: #fbefcf; --warnink: #7d4b00;
+  --oksoft: #dcefe6; --okink: #0e6a45; --wedge: #d99a1c; --plain: #ecebe5; --plainink: #555b66;
+  --todo: #555b66; --done: #0e6a45; --run: #1c4fd0; --error: #b3261e;
 }
 }

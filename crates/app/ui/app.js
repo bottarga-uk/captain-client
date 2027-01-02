@@ -21,7 +21,6 @@ const NOTICES = [
   ["problem", "Captain has a problem", "Such as Claude Code not being signed in"],
 ];
 
-const FACES = ["#9fc4ff", "#8fe0c2", "#ffb39e", "#e0c2ff", "#ffd98a"];
 const ICONS = {
   back: "M10 3.5 5.5 8l4.5 4.5",
   board: "M2.5 3h3v10h-3zM6.5 3h3v6h-3zM10.5 3h3v8h-3z",
@@ -129,7 +128,7 @@ function foot() {
 
 function work(run, n, line) {
   return el("div", { class: "row" },
-    el("div", { class: "face", style: { background: FACES[n % FACES.length] } }, String(n + 1)),
+    el("div", { class: "face" }, String(n + 1)),
     el("div", { class: "grow" }, el("div", { class: "label cut" }, run.title), sub(line)));
 }
 
@@ -344,7 +343,7 @@ function allowance() {
   return [
     words && el("div", { class: off ? "band row" : "row" }, el("span", { class: "grow wrap" + (off ? "" : " sub") }, words)),
     look.notification_problem && sub("The last notification could not be shown: " + look.notification_problem, "wrap"),
-    el("div", { class: "row" }, btn("Send a test notification", () => ask("test_notification")), btn("Open System Settings", () => invoke("notification_settings").catch((why) => { error = String(why); draw(); }))),
+    el("div", { class: "row fold" }, btn("Send a test notification", () => ask("test_notification")), btn("Open System Settings", () => invoke("notification_settings").catch((why) => { error = String(why); draw(); }))),
   ];
 }
 
