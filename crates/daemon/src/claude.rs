@@ -21,7 +21,7 @@ pub struct Job<'a> {
     /// Where the log and the connection file go.
     pub run_folder: &'a Path,
     pub url: &'a str,
-    /// The tools to ask Captain for: empty for a worker, or `captain` or `reviewer` for those runs.
+    /// The tools to ask Captain for: empty for a worker, or `captain`, `reviewer`, `release` or `loop` for those runs.
     pub tools: &'a str,
     /// Good for this one issue only.
     pub credential: &'a str,

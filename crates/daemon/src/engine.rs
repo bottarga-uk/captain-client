@@ -419,6 +419,8 @@ impl Engine {
             // What stops work comes first. An unprotected branch stops nothing, so it is said when nothing else is.
             "problem": if self.paused { Some("Paused at the computer".to_string()) } else { self.problem.clone().or_else(|| self.refused()).or_else(|| self.unprotected(Some(team)).first().map(|line| line.chars().take(450).collect())) },
             "paused_until": self.paused_until,
+            // This program can run a project's loop: the scheduler that reads skills' schedules and orders them to run.
+            "loops": true,
             // A server that its owner set up over SSH says so, and where they reach it.
             "kind": if self.config.ssh_host.is_some() { "ssh" } else { "computer" }, "host": self.config.ssh_host,
         })
@@ -526,6 +528,9 @@ impl Engine {
             }
             if answer["release_run"].is_object() {
                 self.plan_release(i, &answer["release_run"]);
+            }
+            if answer["loop_run"].is_object() {
+                self.schedule(i, &answer["loop_run"]);
             }
         }
         for work in answer["releases"].as_array().cloned().unwrap_or_default() {
@@ -764,6 +769,19 @@ impl Engine {
         self.side_run(i, run, side, prompt, folder);
     }
 
+    /// A scheduler run, one turn of a project's loop: a short conversation that reads the project's skills with the
+    /// schedule each one names, decides which are due, and saves its orders. Captain turns each order into an issue.
+    fn schedule(&mut self, i: usize, run: &Value) {
+        let text = |key: &str| run[key].as_str().unwrap_or_default().to_string();
+        let prompt = format!(
+            "You are the scheduler of the project {}. Call get_loop. It lists the project's skills, each with a schedule in plain words that says when it should run, and what happened on the board since you last looked. Decide which skills are due now. Be sparing: every order starts an agent on its owner's subscription, and ordering nothing is the usual answer. Then call save_orders once, with a one-line reason for each order that a person will read on the issue, or with an empty list. If a schedule names a time, send look_again_in_minutes so that you are called then. Then stop. Do nothing else and change no files.",
+            text("project")
+        );
+        let Ok(folder) = self.home.run_folder(&text("run")) else { return };
+        let side = Side { tools: "loop", team: self.teams[i].connection.team().to_string(), what: format!("Scheduling skills in {}", text("project")), copy: None };
+        self.side_run(i, run, side, prompt, folder);
+    }
+
     /// A reviewer run: a fresh conversation that reads one pull request in its own copy of the repo and saves a verdict.
     fn review(&mut self, i: usize, run: &Value) {
         let text = |key: &str| run[key].as_str().unwrap_or_default().to_string();
@@ -819,7 +837,7 @@ impl Engine {
 
     fn side_run(&mut self, i: usize, run: &Value, side: Side, prompt: String, folder: PathBuf) {
         let tools = side.tools;
-        let doing = match tools { "reviewer" => "Reading the change", "release" => "Reading what was finished", _ => "Reading the column" };
+        let doing = match tools { "reviewer" => "Reading the change", "release" => "Reading what was finished", "loop" => "Reading the schedules", _ => "Reading the column" };
         let text = |key: &str| run[key].as_str().unwrap_or_default().to_string();
         let (id, token) = (text("run"), text("token"));
         let (url, team_id) = (self.teams[i].connection.url.clone(), side.team.clone());
@@ -829,7 +847,7 @@ impl Engine {
         self.sides.insert(id.clone(), side);
         let events = self.events.clone();
         let (program, use_api_key) = (self.config.claude.clone().unwrap_or_else(claude::find), self.config.use_api_key);
-        let limit = self.limit.min(Duration::from_secs(if tools == "captain" { 10 } else { 25 } * 60));
+        let limit = self.limit.min(Duration::from_secs(if tools == "captain" || tools == "loop" { 10 } else { 25 } * 60));
         let bin = self.tools.bin.clone();
         std::thread::spawn(move || {
             let job = Job {
@@ -889,6 +907,7 @@ impl Engine {
             Ended::TimedOut => Some("The run took too long".into()),
             Ended::Stopped => Some("The computer stopped the run".into()),
         };
+        // A scheduler run is kept with the captains' runs, so its end is said the same way.
         let ended = match side.tools { "reviewer" => "review_run_ended", "release" => "release_run_ended", _ => "captain_run_ended" };
         if let Some((repo, folder)) = &side.copy {
             git::remove_review_copy(repo, folder);
@@ -1251,7 +1270,7 @@ impl Engine {
                 .map(view)
                 .chain(self.sides.iter().filter_map(|(run, side)| {
                     let active = self.active.get(run)?;
-                    Some(RunStatus { issue: match side.tools { "reviewer" => "Reviewer", "release" => "Release", _ => "Captain" }.into(), title: side.what.clone(), repo: String::new(), since: active.since, doing: active.doing.clone(), site: String::new(), asking: false })
+                    Some(RunStatus { issue: match side.tools { "reviewer" => "Reviewer", "release" => "Release", "loop" => "Loop", _ => "Captain" }.into(), title: side.what.clone(), repo: String::new(), since: active.since, doing: active.doing.clone(), site: String::new(), asking: false })
                 }))
                 .collect(),
             waiting: self.runs.iter().filter(|r| !self.active.contains_key(&r.session)).map(view).collect(),
