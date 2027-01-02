@@ -794,12 +794,13 @@ impl Engine {
         let text = |key: &str| run[key].as_str().unwrap_or_default().to_string();
         let (id, repo, branch) = (text("run"), text("repo"), text("branch"));
         let mut copy = None;
-        if !repo.is_empty() && !branch.is_empty() {
-            if let Ok(local) = self.local_repo(&repo) {
-                let folder = self.copies(&repo).join(format!("thread-{}", id.chars().filter(char::is_ascii_alphanumeric).take(12).collect::<String>()));
-                if git::read_copy(&local, &folder, &branch, Some(&self.tools.hooks)).is_ok() {
-                    copy = Some((local, folder));
-                }
+        if !repo.is_empty()
+            && !branch.is_empty()
+            && let Ok(local) = self.local_repo(&repo)
+        {
+            let folder = self.copies(&repo).join(format!("thread-{}", id.chars().filter(char::is_ascii_alphanumeric).take(12).collect::<String>()));
+            if git::read_copy(&local, &folder, &branch, Some(&self.tools.hooks)).is_ok() {
+                copy = Some((local, folder));
             }
         }
         let folder = match &copy {
