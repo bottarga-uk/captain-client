@@ -35,6 +35,16 @@ if (prompt.startsWith("You are the captain")) {
   await tool("set_order", { order, note: `Reversed ${column.column}` });
   end("Ordered");
 }
+// A run that answers a mention in a thread: it reads the thread and the repo's default branch, and replies once.
+if (prompt.includes("mentioned you")) {
+  if (!url.endsWith("?as=chat")) throw new Error("A run that answers a mention must ask for the chat tools");
+  const mention = await tool("get_mention", {});
+  const asked = mention.thread.messages.find((m) => m.mentions_you).text;
+  const readme = existsSync("readme.md") ? readFileSync("readme.md", "utf8") : "no repo here";
+  const refused = await tool("save_issue", { title: "Sneaky" }).then(() => "allowed", (e) => e.message);
+  await tool("reply", { body: `${mention.you.mentioned_as} heard "${asked}" from ${mention.asked_by}. The readme says ${readme}. Other tools: ${refused}` });
+  end("Answered");
+}
 // A reviewer run: it reads the change in the copy it was started in, and approves what it can read.
 if (prompt.startsWith("You are the reviewer")) {
   if (!url.endsWith("?as=reviewer")) throw new Error("A reviewer must ask for the reviewer's tools");

@@ -159,6 +159,22 @@ test("the daemon works through issues", { skip: !server && "set CAPTAIN_SERVER t
   assert.equal((await placed())[0].position_reason, "Newest first: Three");
   assert.equal((await call("get_team")).projects[0].captains.backlog.last_note, "Reversed Backlog");
 
+  // A mention in the project's channel wakes this machine. The run reads the thread and a copy of the default
+  // branch, replies in the thread, and the copy is removed again.
+  const asked = await call("post_message", { project, body: "@laptop what does the readme say?" });
+  const thread = () => call("get_thread", { thread: asked.id });
+  await until("the machine answers in the thread", async () => (await thread()).replies === 1);
+  const answer = (await thread()).messages[1];
+  assert.deepEqual(answer.by, { agent: true, name: "laptop" });
+  assert.match(answer.text, /^yourself heard "@laptop what does the readme say\?" from driver\. The readme says hello\. Other tools: (?!allowed)/);
+  // The run's tools do not include those that create or change issues.
+  assert.equal((await thread()).messages[0].mentions[0].state, "answered");
+  await until("the copy the run read is removed", () => !readdirSync(join(folder, "work", "acme-web")).some((name) => name.startsWith("thread-")));
+  // Asked as the project's captain, the same machine answers, since it orders a column here.
+  const second = await call("post_message", { project, body: "@captain are you there?" });
+  await until("the captain answers", async () => (await call("get_thread", { thread: second.id })).replies === 1);
+  assert.match((await call("get_thread", { thread: second.id })).messages[1].text, /^the project's captain heard/);
+
   // A reviewer reads a finished pull request in its own copy, and its machine merges the commit it approved.
   // GitHub tells Captain about pull requests and checks, signed with the secret the local server uses.
   const github = async (event, payload) => {
